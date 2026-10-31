@@ -24,3 +24,9 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+@media print {
+  body * { visibility: hidden; }
+  #pdf-preview-canvas, #pdf-preview-canvas * { visibility: visible; }
+  #pdf-preview-canvas { position: absolute; left: 0; top: 0; width: 100% !important; margin: 0 !important; padding: 24px !important; border: none !important; box-shadow: none !important; }
+  @page { size: A4 portrait; margin: 0; }
+}

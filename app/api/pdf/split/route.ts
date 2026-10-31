@@ -1,0 +1,52 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { PDFDocument } from 'pdf-lib';
+import { isValidPdfBuffer, parsePageRange } from '@/lib/pdf-utils';
+
+export async function POST(req: NextRequest) {
+  try {
+    const formData = await req.formData();
+    const file = formData.get('file') as File;
+    const range = (formData.get('range') as string) || '1';
+
+    if (!file) {
+      return NextResponse.json({ error: 'File PDF wajib diunggah.' }, { status: 400 });
+    }
+
+    const arrayBuffer = await file.arrayBuffer();
+    const uint8Array = new Uint8Array(arrayBuffer);
+
+    if (!isValidPdfBuffer(uint8Array)) {
+      return NextResponse.json({ error: 'Header file biner PDF tidak valid.' }, { status: 422 });
+    }
+
+    let srcDoc: PDFDocument;
+    try {
+      srcDoc = await PDFDocument.load(uint8Array, { ignoreEncryption: true });
+    } catch {
+      return NextResponse.json({ error: 'Dokumen rusak atau terproteksi enkripsi.' }, { status: 400 });
+    }
+
+    const totalPages = srcDoc.getPageCount();
+    const targetIndices = parsePageRange(range, totalPages);
+
+    if (targetIndices.length === 0) {
+      return NextResponse.json({ error: `Rentang halaman tidak valid. Dokumen memiliki ${totalPages} halaman.` }, { status: 400 });
+    }
+
+    const subDoc = await PDFDocument.create();
+    const copiedPages = await subDoc.copyPages(srcDoc, targetIndices);
+    copiedPages.forEach((page) => subDoc.addPage(page));
+
+    const splittedBytes = await subDoc.save();
+
+    return new NextResponse(Buffer.from(splittedBytes), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': 'attachment; filename="saroka-split.pdf"',
+      },
+    });
+  } catch (error) {
+    return NextResponse.json({ error: 'Internal server error saat split PDF.' }, { status: 500 });
+  }
+}
