@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Saroka PDF Tools
 
-## Getting Started
+Aplikasi web sederhana untuk membuat invoice PDF, menggabungkan beberapa PDF, dan mengekstrak halaman tertentu dari dokumen PDF.
 
-First, run the development server:
+> **Status:** prototipe / MVP. Fitur dasar tersedia di kode, tetapi belum boleh dianggap sebagai layanan produksi tanpa pengujian tambahan, pembatasan ukuran unggahan, dan peninjauan keamanan deployment.
+
+## Fitur yang tersedia
+
+| Fitur | Cara kerja |
+| --- | --- |
+| Invoice generator | Mengubah nomor invoice, nama klien, daftar item, kuantitas, dan tarif; menampilkan preview lalu menggunakan dialog cetak browser untuk menyimpan sebagai PDF. |
+| Merge PDF | Menggabungkan minimal dua file PDF menjadi satu dokumen. |
+| Split PDF | Mengekstrak halaman berdasarkan rentang, misalnya `1-3, 5`. |
+| Validasi awal PDF | Memeriksa signature `%PDF-` sebelum dokumen diproses dan menangani file yang gagal dibaca. |
+
+## Teknologi
+
+- Next.js 16 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- `pdf-lib` untuk membaca, menggabungkan, dan menyalin halaman PDF
+- `@react-pdf/renderer` tersedia sebagai dependency untuk kebutuhan PDF React berikutnya
+
+## Menjalankan secara lokal
+
+Persyaratan: Node.js yang kompatibel dengan Next.js 16 dan npm.
 
 ```bash
+git clone https://github.com/Bagaas-ind/Saroka-PDF-Tools.git
+cd Saroka-PDF-Tools
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Perintah
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run dev` | Menjalankan development server |
+| `npm run build` | Membuat production build |
+| `npm run start` | Menjalankan production build |
+| `npm run lint` | Menjalankan ESLint |
 
-## Learn More
+## Rute aplikasi
 
-To learn more about Next.js, take a look at the following resources:
+- `/` — halaman utama dan pilihan alat.
+- `/generator` — invoice generator.
+- `/manipulate` — merge dan split PDF.
+- `POST /api/pdf/merge` — menerima field multipart `files` (minimal dua file).
+- `POST /api/pdf/split` — menerima field multipart `file` dan `range`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Catatan privasi dan keamanan
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Fitur merge dan split mengirim file ke route API aplikasi untuk diproses di server; jangan mengiklankan fitur ini sebagai pemrosesan lokal di browser.
+- Gunakan dokumen uji yang tidak berisi informasi pribadi atau rahasia selama pengembangan.
+- Jangan menyimpan file unggahan atau hasil pemrosesan lebih lama dari yang diperlukan.
+- Sebelum deployment publik, tetapkan batas ukuran request dan jumlah file pada platform/server, timeout yang wajar, serta rate limit untuk endpoint pemrosesan.
+- File yang memiliki password/enkripsi atau struktur rusak dapat gagal diproses. Validasi signature PDF bukan pengganti validasi parser dan bukan jaminan file aman.
+- Jangan menaruh API key, token, atau kredensial di source code maupun variabel environment yang diekspos ke browser.
 
-## Deploy on Vercel
+## Batasan saat ini
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Invoice generator masih berupa template sederhana; belum ada penyimpanan invoice, manajemen pelanggan, pajak, diskon, atau penomoran invoice persisten.
+- Tombol cetak invoice menggunakan fitur print browser, sehingga hasil akhir dapat bergantung pada pengaturan browser dan printer/PDF driver.
+- Merge dan split belum menyediakan antrean pekerjaan atau progress untuk dokumen besar.
+- Belum ada suite automated test yang dikonfigurasi pada `package.json`.
+- Batas ukuran upload dan rate limit perlu dipastikan pada konfigurasi deployment sebelum aplikasi dibuka untuk publik.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Kontribusi
+
+Perubahan fitur sebaiknya disertai langkah reproduksi, contoh file PDF sintetis, dan pemeriksaan untuk dokumen valid, rusak, kosong, serta rentang halaman tidak valid. Jangan mengunggah dokumen pribadi atau rahasia ke issue.
+
+## Lisensi
+
+Belum ada file lisensi di repository ini. Pastikan lisensi ditentukan sebelum mendistribusikan atau menerima kontribusi publik.
