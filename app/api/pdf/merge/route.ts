@@ -8,6 +8,11 @@ const MAX_MERGE_FILES = 10;
 
 export async function POST(req: NextRequest) {
   try {
+    const contentLength = Number(req.headers.get('content-length'));
+    if (Number.isFinite(contentLength) && contentLength > 55 * 1024 * 1024) {
+      return NextResponse.json({ error: 'Ukuran request melebihi batas penggabungan PDF.' }, { status: 413 });
+    }
+
     const formData = await req.formData();
     const entries = formData.getAll('files');
     if (entries.some((entry) => !(entry instanceof File))) {
