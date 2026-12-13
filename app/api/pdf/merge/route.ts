@@ -2,13 +2,30 @@ import { NextRequest, NextResponse } from 'next/server';
 import { PDFDocument } from 'pdf-lib';
 import { isValidPdfBuffer } from '@/lib/pdf-utils';
 
+const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
+const MAX_TOTAL_SIZE_BYTES = 50 * 1024 * 1024;
+const MAX_MERGE_FILES = 10;
+
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
-    const files = formData.getAll('files') as File[];
+    const entries = formData.getAll('files');
+    if (entries.some((entry) => !(entry instanceof File))) {
+      return NextResponse.json({ error: 'Semua input harus berupa file PDF.' }, { status: 400 });
+    }
+    const files = entries as File[];
 
     if (!files || files.length < 2) {
       return NextResponse.json({ error: 'Minimal butuh 2 file PDF untuk digabungkan.' }, { status: 400 });
+    }
+
+    if (files.length > MAX_MERGE_FILES) {
+      return NextResponse.json({ error: 'Maksimal 10 file PDF dalam satu proses.' }, { status: 413 });
+    }
+
+    const totalSize = files.reduce((total, file) => total + file.size, 0);
+    if (files.some((file) => file.size === 0 || file.size > MAX_FILE_SIZE_BYTES) || totalSize > MAX_TOTAL_SIZE_BYTES) {
+      return NextResponse.json({ error: 'Setiap file harus berukuran 1–25 MB dan total unggahan maksimal 50 MB.' }, { status: 413 });
     }
 
     const mergedPdf = await PDFDocument.create();
