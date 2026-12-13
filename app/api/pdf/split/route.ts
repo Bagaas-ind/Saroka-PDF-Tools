@@ -1,15 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PDFDocument } from 'pdf-lib';
+
+const MAX_PDF_SIZE_BYTES = 25 * 1024 * 1024;
 import { isValidPdfBuffer, parsePageRange } from '@/lib/pdf-utils';
 
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
-    const file = formData.get('file') as File;
+    const fileEntry = formData.get('file');
+    const file = fileEntry instanceof File ? fileEntry : null;
     const range = (formData.get('range') as string) || '1';
 
-    if (!file) {
+    if (!file || file.size === 0) {
       return NextResponse.json({ error: 'File PDF wajib diunggah.' }, { status: 400 });
+    }
+
+    if (file.size > MAX_PDF_SIZE_BYTES) {
+      return NextResponse.json({ error: 'Ukuran PDF melebihi batas 25 MB.' }, { status: 413 });
     }
 
     const arrayBuffer = await file.arrayBuffer();
