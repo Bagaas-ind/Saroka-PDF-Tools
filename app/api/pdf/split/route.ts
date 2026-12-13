@@ -6,6 +6,11 @@ import { isValidPdfBuffer, parsePageRange } from '@/lib/pdf-utils';
 
 export async function POST(req: NextRequest) {
   try {
+    const contentLength = Number(req.headers.get('content-length'));
+    if (Number.isFinite(contentLength) && contentLength > 26 * 1024 * 1024) {
+      return NextResponse.json({ error: 'Ukuran request melebihi batas pemrosesan PDF.' }, { status: 413 });
+    }
+
     const formData = await req.formData();
     const fileEntry = formData.get('file');
     const file = fileEntry instanceof File ? fileEntry : null;
