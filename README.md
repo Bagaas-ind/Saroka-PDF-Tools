@@ -57,7 +57,8 @@ Buka http://localhost:3000.
 - Fitur merge dan split mengirim file ke route API aplikasi untuk diproses di server; jangan mengiklankan fitur ini sebagai pemrosesan lokal di browser.
 - Gunakan dokumen uji yang tidak berisi informasi pribadi atau rahasia selama pengembangan.
 - Jangan menyimpan file unggahan atau hasil pemrosesan lebih lama dari yang diperlukan.
-- Sebelum deployment publik, tetapkan batas ukuran request dan jumlah file pada platform/server, timeout yang wajar, serta rate limit untuk endpoint pemrosesan.
+- API membatasi file split hingga 25 MB; merge hingga 10 file, 25 MB per file, dan 50 MB total. Request dengan `Content-Length` di atas batas juga ditolak sebelum parsing multipart.
+- Batas aplikasi tidak menggantikan konfigurasi deployment: tetap atur batas body di platform/server, timeout yang wajar, serta rate limit untuk endpoint pemrosesan.
 - File yang memiliki password/enkripsi atau struktur rusak dapat gagal diproses. Validasi signature PDF bukan pengganti validasi parser dan bukan jaminan file aman.
 - Jangan menaruh API key, token, atau kredensial di source code maupun variabel environment yang diekspos ke browser.
 
@@ -67,7 +68,7 @@ Buka http://localhost:3000.
 - Tombol cetak invoice menggunakan fitur print browser, sehingga hasil akhir dapat bergantung pada pengaturan browser dan printer/PDF driver.
 - Merge dan split belum menyediakan antrean pekerjaan atau progress untuk dokumen besar.
 - Belum ada suite automated test yang dikonfigurasi pada `package.json`.
-- Batas ukuran upload dan rate limit perlu dipastikan pada konfigurasi deployment sebelum aplikasi dibuka untuk publik.
+- Rate limit dan batas body pada lapisan deployment tetap perlu dikonfigurasi sebelum aplikasi dibuka untuk publik.
 
 ## Kontribusi
 
