@@ -1,5 +1,3 @@
-import { PDFDocument } from 'pdf-lib';
-
 export function isValidPdfBuffer(buffer: Uint8Array | Buffer): boolean {
   if (!buffer || buffer.length < 5) return false;
   const header = buffer.subarray(0, 5);
